@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earn Cash Pro - ZOZOH4X</title>
+    <script src="https://sdk.startapp.com/startapp.js"></script>
+    <style>
+        :root { --primary: #007bff; --success: #28a745; --dark: #0f172a; --card: #1e293b; }
+        body { font-family: 'Poppins', sans-serif; background: var(--dark); color: white; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .header { width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .wallet-card { background: linear-gradient(135deg, #3b82f6, #2563eb); width: 100%; max-width: 350px; padding: 25px; border-radius: 24px; text-align: center; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3); margin-bottom: 20px; }
+        .balance-label { font-size: 14px; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; }
+        .balance-amount { font-size: 48px; font-weight: bold; margin: 10px 0; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 400px; margin-bottom: 20px; }
+        .stat-box { background: var(--card); padding: 15px; border-radius: 18px; text-align: center; border: 1px solid #334155; }
+        .main-action { background: var(--card); width: 100%; max-width: 360px; padding: 20px; border-radius: 24px; border: 1px solid #334155; text-align: center; }
+        .btn-prime { background: #ffffff; color: #000; border: none; padding: 16px; width: 100%; border-radius: 14px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-prime:disabled { background: #475569; color: #94a3b8; }
+        .withdraw-btn { background: transparent; border: 1px solid #3b82f6; color: #3b82f6; padding: 10px 20px; border-radius: 10px; margin-top: 15px; cursor: pointer; font-size: 14px; }
+        #status { margin-top: 15px; font-size: 13px; color: #94a3b8; font-style: italic; }
+        .daily-btn { background: #fbbf24; color: #000; border: none; padding: 8px 15px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <span style="font-weight: bold; color: #3b82f6;">PRO DASHBOARD</span>
+    <button class="daily-btn" id="dailyBtn" onclick="claimDaily()">🎁 DAILY BONUS</button>
+</div>
+
+<div class="wallet-card">
+    <div class="balance-label">Total Earnings</div>
+    <div class="balance-amount">₹<span id="bal">0.00</span></div>
+    <div style="font-size: 12px; opacity: 0.8;">Safe & Secure Wallet</div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-box">
+        <div style="font-size: 10px; color: #94a3b8;">ADS WATCHED</div>
+        <div id="adCount" style="font-size: 20px; font-weight: bold;">0</div>
+    </div>
+    <div class="stat-box">
+        <div style="font-size: 10px; color: #94a3b8;">TODAY'S EARN</div>
+        <div style="font-size: 20px; font-weight: bold; color: #22c55e;">₹<span id="todayEarn">0.00</span></div>
+    </div>
+</div>
+
+<div class="main-action">
+    <button id="adBtn" class="btn-prime" onclick="initiateAd()">WATCH AD & EARN</button>
+    <div id="status">Status: Ready to Earn</div>
+    <button class="withdraw-btn" onclick="alert('Minimum Withdrawal: ₹500')">Withdraw Money</button>
+</div>
+
+<script>
+    // आपकी असली App ID
+    const APP_ID = "200696433"; 
+    
+    let balance = parseFloat(localStorage.getItem('user_bal')) || 0.00;
+    let adsCount = parseInt(localStorage.getItem('ads_count')) || 0;
+    
+    document.getElementById('bal').innerText = balance.toFixed(2);
+    document.getElementById('adCount').innerText = adsCount;
+
+    // SDK Initialization
+    try {
+        StartApp.init(APP_ID);
+    } catch(e) { console.error("SDK Load Failed"); }
+
+    function initiateAd() {
+        const btn = document.getElementById('adBtn');
+        const status = document.getElementById('status');
+
+        btn.disabled = true;
+        status.innerText = "🚀 Loading High-CPM Ad...";
+
+        try {
+            StartApp.showInterstitial();
+            
+            // रिवॉर्ड लॉजिक
+            setTimeout(() => {
+                balance += 0.25; // ₹0.25 Reward
+                adsCount += 1;
+                
+                localStorage.setItem('user_bal', balance);
+                localStorage.setItem('ads_count', adsCount);
+                
+                document.getElementById('bal').innerText = balance.toFixed(2);
+                document.getElementById('adCount').innerText = adsCount;
+                status.innerText = "✅ Reward Added: ₹0.25";
+
+                startCooldown(15);
+            }, 4000);
+        } catch(err) {
+            status.innerText = "❌ Connection Error. Retry.";
+            btn.disabled = false;
+        }
+    }
+
+    function startCooldown(sec) {
+        let time = sec;
+        const btn = document.getElementById('adBtn');
+        const status = document.getElementById('status');
+        
+        const timer = setInterval(() => {
+            status.innerText = `Please wait ${time}s for next ad...`;
+            time--;
+            if(time < 0) {
+                clearInterval(timer);
+                btn.disabled = false;
+                status.innerText = "Status: Ready to Earn";
+            }
+        }, 1000);
+    }
+
+    function claimDaily() {
+        alert("Daily Bonus: ₹1.00 Added!");
+        balance += 1.00;
+        localStorage.setItem('user_bal', balance);
+        document.getElementById('bal').innerText = balance.toFixed(2);
+        document.getElementById('dailyBtn').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
